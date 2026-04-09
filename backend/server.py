@@ -867,7 +867,268 @@ async def seed_default_menus():
     
     await db.menu_configs.insert_one(serialize_doc(competitions_config.model_dump()))
     
-    return {"message": "Default menus seeded successfully", "menus": ["profile", "competitions"]}
+    # World Quests Menu
+    world_quests_slots = [
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(10, 17)],
+        {"slot": 17, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 18, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(19, 26)],
+        {"slot": 26, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 27, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(28, 35)],
+        {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 36, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(37, 44)],
+        {"slot": 44, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 49)],
+        {"slot": 49, "material": "BARRIER", "display_name": "&cTerug naar Profiel", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open profile %player%"]},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(50, 54)],
+    ]
+    
+    world_quests_config = MenuConfig(
+        menu_name="world_quests",
+        title="&8World Quests",
+        size=54,
+        slots=[MenuSlot(**s) for s in world_quests_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(world_quests_config.model_dump()))
+    
+    # Season Pass Menu
+    season_pass_slots = [
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "LIGHT_GRAY_STAINED_GLASS_PANE", "display_name": "&7Progressie %season_progress%%", "lore": ["&7Vorder door XP te verdienen"]} for i in range(10, 17)],
+        {"slot": 17, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 18, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(19, 26)],
+        {"slot": 26, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 27, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 28, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 29, "material": "FILLED_MAP", "display_name": "&eBekijk jouw statistieken", "lore": [
+            " ",
+            "&7Klik hier om jouw statistieken",
+            "&7te bekijken van de huidige season pass."
+        ], "commands": ["[player] dm open season_stats %player%"]},
+        {"slot": 30, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 31, "material": "PLAYER_HEAD", "display_name": "&6Progressie", "lore": [
+            " ",
+            "&7Jouw level: &e%season_level%",
+            "&7XP tot Level-up: &b%season_xp%/%season_xp_needed%",
+            " ",
+            "&7Zodra je over de %season_xp_needed% XP komt ga",
+            "&7je een level omhoog. Bij elk level",
+            "&7kan je beloningen claimen in het",
+            "&7beloningen menu."
+        ], "commands": ["[player] dm open season_pass %player%"]},
+        {"slot": 32, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 33, "material": "ENDER_CHEST", "display_name": "&dClaim hier jouw beloningen", "lore": [
+            " ",
+            "&7Klik hier om beloningen te",
+            "&7claimen van de huidige season pass."
+        ], "commands": ["[player] dm open season_rewards %player%"]},
+        {"slot": 34, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 36, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(37, 44)],
+        {"slot": 44, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 49)],
+        {"slot": 49, "material": "RED_STAINED_GLASS_PANE", "display_name": "&cTerug naar Profiel", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open profile %player%"]},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(50, 54)],
+    ]
+    
+    season_pass_config = MenuConfig(
+        menu_name="season_pass",
+        title="&8Season Pass",
+        size=54,
+        slots=[MenuSlot(**s) for s in season_pass_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(season_pass_config.model_dump()))
+    
+    # Season Stats Menu
+    season_stats_slots = [
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 10, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bGespeelde Uren", "lore": ["&7Aantal: &e%statistic_hours_played%"]},
+        {"slot": 11, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bBlokken Geplaatst", "lore": ["&7Aantal: &e%statistic_blocks_placed%"]},
+        {"slot": 12, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bBlokken Gesloopt", "lore": ["&7Aantal: &e%statistic_blocks_broken%"]},
+        {"slot": 13, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMonsters Gedood", "lore": ["&7Aantal: &e%statistic_mob_kills%"]},
+        {"slot": 14, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMonsterbazen Gedood", "lore": ["&7Aantal: &e%statistic_boss_kills%"]},
+        {"slot": 15, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bVissen Gevangen", "lore": ["&7Aantal: &e%statistic_fish_caught%"]},
+        {"slot": 16, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMeters Gevaren", "lore": ["&7Aantal: &e%statistic_boat_distance%"]},
+        {"slot": 17, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 18, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 19, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMeters Gelopen", "lore": ["&7Aantal: &e%statistic_walk_distance%"]},
+        {"slot": 20, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMeters Gesprint", "lore": ["&7Aantal: &e%statistic_sprint_distance%"]},
+        {"slot": 21, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bSchade Gedaan (PvP)", "lore": ["&7Aantal: &e%statistic_damage_dealt%"]},
+        {"slot": 22, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bSchade Gekregen (PvP)", "lore": ["&7Aantal: &e%statistic_damage_taken%"]},
+        {"slot": 23, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bSpelers Gedood", "lore": ["&7Aantal: &e%statistic_player_kills%"]},
+        {"slot": 24, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bDagelijkse Logins", "lore": ["&7Aantal: &e%statistic_daily_logins%"]},
+        {"slot": 25, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMeters Gezwommen", "lore": ["&7Aantal: &e%statistic_swim_distance%"]},
+        {"slot": 26, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 27, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 28, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bKoeien Gedood", "lore": ["&7Aantal: &e%statistic_cow_kills%"]},
+        {"slot": 29, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bKippen Gedood", "lore": ["&7Aantal: &e%statistic_chicken_kills%"]},
+        {"slot": 30, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bEieren Gegooid", "lore": ["&7Aantal: &e%statistic_eggs_thrown%"]},
+        {"slot": 31, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bLocaties Bezocht", "lore": ["&7Aantal: &e%statistic_locations_visited%"]},
+        {"slot": 32, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bQuests Afgerond", "lore": ["&7Aantal: &e%quests_completed%"]},
+        {"slot": 33, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bPaarden Gefokt", "lore": ["&7Aantal: &e%statistic_horses_bred%"]},
+        {"slot": 34, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bMeters Paard Gereden", "lore": ["&7Aantal: &e%statistic_horse_distance%"]},
+        {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 36, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 37, "material": "BLUE_STAINED_GLASS_PANE", "display_name": "&bSchapen Gedood", "lore": ["&7Aantal: &e%statistic_sheep_kills%"]},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(38, 44)],
+        {"slot": 44, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 49)],
+        {"slot": 49, "material": "RED_STAINED_GLASS_PANE", "display_name": "&cTerug naar Season Pass", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open season_pass %player%"]},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(50, 54)],
+    ]
+    
+    season_stats_config = MenuConfig(
+        menu_name="season_stats",
+        title="&8Season %season_name%",
+        size=54,
+        slots=[MenuSlot(**s) for s in season_stats_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(season_stats_config.model_dump()))
+    
+    # Season Rewards Menu
+    season_rewards_slots = [
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "YELLOW_STAINED_GLASS_PANE", "display_name": "&eStandard Pass", "lore": ["&7Gratis beloningen voor alle spelers"]},
+        {"slot": 10, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 11, "material": "CHEST_MINECART", "display_name": "&eLevel 1 Beloning", "lore": ["&7Klik om te claimen", " ", "&7Vereist: Level 1"], "commands": ["[player] dm open claim_reward_1 %player%"]},
+        {"slot": 12, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 13, "material": "CHEST_MINECART", "display_name": "&eLevel 3 Beloning", "lore": ["&7Klik om te claimen", " ", "&7Vereist: Level 3"], "commands": ["[player] dm open claim_reward_3 %player%"]},
+        {"slot": 14, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 15, "material": "CHEST_MINECART", "display_name": "&eLevel 5 Beloning", "lore": ["&7Klik om te claimen", " ", "&7Vereist: Level 5"], "commands": ["[player] dm open claim_reward_5 %player%"]},
+        {"slot": 16, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 17, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 18, "material": "ORANGE_STAINED_GLASS_PANE", "display_name": "&6Premium Pass", "lore": ["&7Extra beloningen voor premium spelers"]},
+        {"slot": 19, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 20, "material": "CHEST_MINECART", "display_name": "&6Level 1 Premium", "lore": ["&7Klik om te claimen", " ", "&7Vereist: Level 1 + Premium"], "commands": ["[player] dm open claim_premium_1 %player%"]},
+        {"slot": 21, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 22, "material": "CHEST_MINECART", "display_name": "&6Level 3 Premium", "lore": ["&7Klik om te claimen", " ", "&7Vereist: Level 3 + Premium"], "commands": ["[player] dm open claim_premium_3 %player%"]},
+        {"slot": 23, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 24, "material": "CHEST_MINECART", "display_name": "&6Level 5 Premium", "lore": ["&7Klik om te claimen", " ", "&7Vereist: Level 5 + Premium"], "commands": ["[player] dm open claim_premium_5 %player%"]},
+        {"slot": 25, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 26, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 27, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(28, 35)],
+        {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 36, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 37, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 38, "material": "PINK_STAINED_GLASS_PANE", "display_name": "&dVorige Levels", "lore": ["&7Bekijk level beloningen 1-7"], "commands": ["[player] dm open season_rewards %player%"]},
+        {"slot": 39, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 40, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 41, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 42, "material": "PINK_STAINED_GLASS_PANE", "display_name": "&dVolgende Levels", "lore": ["&7Bekijk level beloningen 8-14"], "commands": ["[player] dm open season_rewards_2 %player%"]},
+        {"slot": 43, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 44, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 49)],
+        {"slot": 49, "material": "RED_STAINED_GLASS_PANE", "display_name": "&cTerug naar Season Pass", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open season_pass %player%"]},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(50, 54)],
+    ]
+    
+    season_rewards_config = MenuConfig(
+        menu_name="season_rewards",
+        title="&8%season_name% Rewards",
+        size=54,
+        slots=[MenuSlot(**s) for s in season_rewards_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(season_rewards_config.model_dump()))
+    
+    # Refinery Menu
+    refinery_slots = [
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 10, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 1", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 11, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 2", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 12, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 3", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 13, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 4", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 14, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 5", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 15, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 6", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 16, "material": "GRAY_STAINED_GLASS_PANE", "display_name": "&7Refinery Slot 7", "lore": ["&7Plaats Raw Titanium hier", " ", "&7Klik om te verwerken"]},
+        {"slot": 17, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(18, 27)],
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(27, 36)],
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(36, 40)],
+        {"slot": 40, "material": "BARRIER", "display_name": "&cTerug naar Profiel", "lore": ["&7Brengt je terug naar het hoofdmenu."], "commands": ["[player] dm open profile %player%"]},
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(41, 45)],
+        *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 54)],
+    ]
+    
+    refinery_config = MenuConfig(
+        menu_name="refinery",
+        title="&8Refinery",
+        size=54,
+        slots=[MenuSlot(**s) for s in refinery_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(refinery_config.model_dump()))
+    
+    # Loot Menu
+    loot_slots = [
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(10, 17)],
+        {"slot": 17, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 18, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(19, 26)],
+        {"slot": 26, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 27, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(28, 35)],
+        {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(36, 42)],
+        {"slot": 42, "material": "GOLD_NUGGET", "display_name": "&eVolgende Pagina", "lore": ["&7Klik voor meer loot"], "commands": ["[player] dm open loot_2 %player%"]},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(43, 45)],
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 49)],
+        {"slot": 49, "material": "BARRIER", "display_name": "&cTerug naar Profiel", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open profile %player%"]},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(50, 54)],
+    ]
+    
+    loot_config = MenuConfig(
+        menu_name="loot",
+        title="&8Loot",
+        size=54,
+        slots=[MenuSlot(**s) for s in loot_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(loot_config.model_dump()))
+    
+    # Chat Icons Menu
+    chat_icons_slots = [
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(9)],
+        {"slot": 9, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(10, 17)],
+        {"slot": 17, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 18, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(19, 26)],
+        {"slot": 26, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 27, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(28, 35)],
+        {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        {"slot": 36, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "AIR", "display_name": " ", "lore": []} for i in range(37, 44)],
+        {"slot": 44, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 48)],
+        {"slot": 48, "material": "AIR", "display_name": " ", "lore": []},
+        {"slot": 49, "material": "BARRIER", "display_name": "&cTerug naar Profiel", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open profile %player%"]},
+        {"slot": 50, "material": "AIR", "display_name": " ", "lore": []},
+        *[{"slot": i, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(51, 54)],
+    ]
+    
+    # Add placeholder for "no icons" barrier
+    chat_icons_slots.append({"slot": 22, "material": "BARRIER", "display_name": "&cJe bezit geen chat icons", "lore": ["&7Verdien of koop chat icons", "&7om ze hier te zien."]})
+    
+    chat_icons_config = MenuConfig(
+        menu_name="chat_icons",
+        title="&8Chat Icons",
+        size=54,
+        slots=[MenuSlot(**s) for s in chat_icons_slots]
+    )
+    await db.menu_configs.insert_one(serialize_doc(chat_icons_config.model_dump()))
+    
+    return {"message": "Default menus seeded successfully", "menus": ["profile", "competitions", "world_quests", "season_pass", "season_stats", "season_rewards", "refinery", "loot", "chat_icons"]}
 
 # ============ STATISTICS (for Season) ============
 

@@ -80,8 +80,14 @@ export const CompetitionsPage = () => {
     stat_type: "damage_dealt",
     min_score: 15,
     duration_hours: 24,
-    rewards: [],
+    rewards: [
+      { place: 1, items: ["Eerste plaats medaille", "64 Diamonds"] },
+      { place: 2, items: ["Tweede plaats medaille", "32 Diamonds"] },
+      { place: 3, items: ["Derde plaats medaille", "16 Diamonds"] },
+      { place: 4, items: ["Deelname beloning", "8 Diamonds"] },
+    ],
   });
+  const [rewardInput, setRewardInput] = useState({ place: 1, items: "" });
 
   useEffect(() => {
     fetchCompetitions();
@@ -250,6 +256,67 @@ export const CompetitionsPage = () => {
                       data-testid="competition-duration-input"
                     />
                   </div>
+                </div>
+
+                {/* Rewards Section */}
+                <div className="form-group">
+                  <Label className="form-label">Beloningen</Label>
+                  <div className="bg-[#0a0a0a] p-3 border border-[#2A2A2A] max-h-[150px] overflow-y-auto">
+                    {newCompetition.rewards.map((r, idx) => (
+                      <div key={idx} className="flex items-center justify-between py-1 border-b border-[#2A2A2A] last:border-0">
+                        <span className="text-xs">
+                          <span className="text-[#FFCC00]">#{r.place}</span>: {r.items.join(", ")}
+                        </span>
+                        <button 
+                          onClick={() => setNewCompetition({
+                            ...newCompetition,
+                            rewards: newCompetition.rewards.filter((_, i) => i !== idx)
+                          })}
+                          className="text-[#FF3333] text-xs"
+                        >
+                          x
+                        </button>
+                      </div>
+                    ))}
+                    {newCompetition.rewards.length === 0 && (
+                      <p className="text-xs text-[#888888]">Geen beloningen toegevoegd</p>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 mt-2">
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder="Plek"
+                      value={rewardInput.place}
+                      onChange={(e) => setRewardInput({ ...rewardInput, place: parseInt(e.target.value) || 1 })}
+                      className="text-xs"
+                    />
+                    <Input
+                      placeholder="Items (komma)"
+                      value={rewardInput.items}
+                      onChange={(e) => setRewardInput({ ...rewardInput, items: e.target.value })}
+                      className="text-xs col-span-2"
+                    />
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 w-full"
+                    onClick={() => {
+                      if (rewardInput.items) {
+                        setNewCompetition({
+                          ...newCompetition,
+                          rewards: [...newCompetition.rewards, {
+                            place: rewardInput.place,
+                            items: rewardInput.items.split(",").map(i => i.trim()).filter(Boolean)
+                          }].sort((a, b) => a.place - b.place)
+                        });
+                        setRewardInput({ place: 1, items: "" });
+                      }
+                    }}
+                  >
+                    Beloning Toevoegen
+                  </Button>
                 </div>
 
                 <Button 
