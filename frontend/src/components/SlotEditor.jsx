@@ -112,10 +112,13 @@ export const SlotEditor = ({ slot, slotData, onSave, onCancel }) => {
           <Textarea
             value={commands}
             onChange={(e) => setCommands(e.target.value)}
-            placeholder="[openguimenu] menu_name&#10;[console] give %player% diamond 1"
+            placeholder="[player] dm open menu_naam %player%&#10;[console] give %player% diamond 1&#10;[message] &aWelkom!"
             rows={3}
             data-testid="commands-input"
           />
+          <p className="text-xs text-[#888888] mt-1">
+            Syntax: [player], [console], [message], [close]
+          </p>
         </div>
 
         <div className="form-group">

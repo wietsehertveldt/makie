@@ -782,13 +782,13 @@ async def seed_default_menus():
         {"slot": 30, "material": "SPAWNER", "display_name": "&6Competities", "lore": [
             " ",
             "&7Klik hier om competities te bekijken"
-        ], "commands": ["[openguimenu] competitions"]},
+        ], "commands": ["[player] dm open competitions %player%"]},
         {"slot": 31, "material": "WILD_ARMOR_TRIM_SMITHING_TEMPLATE", "display_name": "&dWorld Quests", "lore": [
             "&7Afgeronde Quests: &a%quests_completed%/%quests_total%",
             " ",
             "&7Klik hier om alle quests",
             "&7in de wereld te bekijken"
-        ], "commands": ["[openguimenu] world_quests"]},
+        ], "commands": ["[player] dm open world_quests %player%"]},
         {"slot": 32, "material": "SKULL_BANNER_PATTERN", "display_name": "&5Season Pass", "lore": [
             " ",
             "&7Klik hier om je statistieken en",
@@ -799,7 +799,7 @@ async def seed_default_menus():
             " ",
             "&7Dit seizoen loopt van:",
             "&e%season_start% &7tot &e%season_end%"
-        ], "commands": ["[openguimenu] season_pass"]},
+        ], "commands": ["[player] dm open season_pass %player%"]},
         {"slot": 33, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
         {"slot": 34, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
         {"slot": 35, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
@@ -811,17 +811,17 @@ async def seed_default_menus():
             " ",
             "&7Klik hier om naar je",
             "&7refinery te kijken"
-        ], "commands": ["[openguimenu] refinery"]},
+        ], "commands": ["[player] dm open refinery %player%"]},
         {"slot": 40, "material": "CHEST", "display_name": "&eLoot", "lore": [
             " ",
             "&7Klik hier om je",
             "&7loot te bekijken"
-        ], "commands": ["[openguimenu] loot"]},
+        ], "commands": ["[player] dm open loot %player%"]},
         {"slot": 41, "material": "SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE", "display_name": "&bChat Icons", "lore": [
             " ",
             "&7Klik hier om alle icons",
             "&7te bekijken"
-        ], "commands": ["[openguimenu] chat_icons"]},
+        ], "commands": ["[player] dm open chat_icons %player%"]},
         {"slot": 42, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
         {"slot": 43, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
         {"slot": 44, "material": "BLACK_STAINED_GLASS_PANE", "display_name": " ", "lore": []},
@@ -853,7 +853,7 @@ async def seed_default_menus():
         *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(18, 27)],
         *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(27, 36)],
         *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(36, 40)],
-        {"slot": 40, "material": "BARRIER", "display_name": "&cTerug naar Profiel", "lore": ["&7Klik om terug te gaan"], "commands": ["[openguimenu] profile"]},
+        {"slot": 40, "material": "BARRIER", "display_name": "&cTerug naar Profiel", "lore": ["&7Klik om terug te gaan"], "commands": ["[player] dm open profile %player%"]},
         *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(41, 45)],
         *[{"slot": i, "material": "WHITE_STAINED_GLASS_PANE", "display_name": " ", "lore": []} for i in range(45, 54)],
     ]

@@ -10,6 +10,7 @@ import LootPage from "@/pages/LootPage";
 import PlayersPage from "@/pages/PlayersPage";
 import KingdomsPage from "@/pages/KingdomsPage";
 import YamlExportPage from "@/pages/YamlExportPage";
+import HandleidingPage from "@/pages/HandleidingPage";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           <Route path="/players" element={<PlayersPage />} />
           <Route path="/kingdoms" element={<KingdomsPage />} />
           <Route path="/yaml-export" element={<YamlExportPage />} />
+          <Route path="/handleiding" element={<HandleidingPage />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="bottom-right" />

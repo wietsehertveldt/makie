@@ -8,7 +8,8 @@ import {
   Package, 
   Users, 
   Crown,
-  FileCode
+  FileCode,
+  BookOpen
 } from "lucide-react";
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
   { path: "/players", label: "Spelers", icon: Users },
   { path: "/kingdoms", label: "Kingdoms", icon: Crown },
   { path: "/yaml-export", label: "YAML Export", icon: FileCode },
+  { path: "/handleiding", label: "Handleiding", icon: BookOpen },
 ];
 
 export const Sidebar = () => {
@@ -61,6 +63,7 @@ export const Sidebar = () => {
           <p>KingdomsX + LuckPerms</p>
           <p className="text-[#00FF66] mt-1">Integratie Actief</p>
         </div>
+        <p className="text-[10px] text-[#555555] mt-2">made by explorertje</p>
       </div>
     </aside>
   );
