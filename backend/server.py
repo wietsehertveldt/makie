@@ -723,6 +723,73 @@ async def export_all_menus_yaml():
     yaml_str = yaml.dump(all_menus, allow_unicode=True, default_flow_style=False)
     return {"yaml": yaml_str, "count": len(configs)}
 
+# ============ YAML IMPORT ============
+
+class YamlImport(BaseModel):
+    menu_name: str
+    yaml_content: str
+
+@api_router.post("/import-yaml")
+async def import_yaml(input: YamlImport):
+    """Import a DeluxeMenus YAML configuration"""
+    try:
+        # Parse YAML content
+        parsed = yaml.safe_load(input.yaml_content)
+        
+        if not parsed:
+            raise HTTPException(status_code=400, detail="Invalid YAML content")
+        
+        # Extract menu configuration
+        title = parsed.get('menu_title', f'&8{input.menu_name}')
+        size = parsed.get('size', 54)
+        items = parsed.get('items', {})
+        
+        # Convert items to our slot format
+        slots = []
+        for item_key, item_data in items.items():
+            slot_num = item_data.get('slot', 0)
+            material = item_data.get('material', 'STONE')
+            display_name = item_data.get('display_name', ' ')
+            lore = item_data.get('lore', [])
+            commands = item_data.get('click_commands', [])
+            permission = None
+            
+            # Handle view requirements
+            view_req = item_data.get('view_requirement', {})
+            if view_req and view_req.get('type') == 'has permission':
+                permission = view_req.get('permission')
+            
+            slots.append({
+                "slot": slot_num,
+                "material": material.upper(),
+                "display_name": display_name,
+                "lore": lore if isinstance(lore, list) else [lore],
+                "commands": commands if isinstance(commands, list) else [commands] if commands else [],
+                "permission": permission
+            })
+        
+        # Check if menu already exists
+        existing = await db.menu_configs.find_one({"menu_name": input.menu_name})
+        if existing:
+            await db.menu_configs.delete_one({"id": existing['id']})
+        
+        # Create menu config
+        config = MenuConfig(
+            menu_name=input.menu_name,
+            title=title,
+            size=size,
+            slots=[MenuSlot(**s) for s in slots]
+        )
+        
+        await db.menu_configs.insert_one(serialize_doc(config.model_dump()))
+        
+        return {"message": f"Menu '{input.menu_name}' imported successfully", "slots_count": len(slots)}
+        
+    except yaml.YAMLError as e:
+        raise HTTPException(status_code=400, detail=f"YAML parse error: {str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Import error: {str(e)}")
+
 # ============ SEED DEFAULT MENUS ============
 
 @api_router.post("/seed/default-menus")

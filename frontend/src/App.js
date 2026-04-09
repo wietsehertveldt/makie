@@ -11,6 +11,7 @@ import PlayersPage from "@/pages/PlayersPage";
 import KingdomsPage from "@/pages/KingdomsPage";
 import YamlExportPage from "@/pages/YamlExportPage";
 import HandleidingPage from "@/pages/HandleidingPage";
+import TemplatesPage from "@/pages/TemplatesPage";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           <Route path="/loot" element={<LootPage />} />
           <Route path="/players" element={<PlayersPage />} />
           <Route path="/kingdoms" element={<KingdomsPage />} />
+          <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/yaml-export" element={<YamlExportPage />} />
           <Route path="/handleiding" element={<HandleidingPage />} />
         </Routes>

@@ -9,7 +9,8 @@ import {
   Users, 
   Crown,
   FileCode,
-  BookOpen
+  BookOpen,
+  Layout
 } from "lucide-react";
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
   { path: "/loot", label: "Loot", icon: Package },
   { path: "/players", label: "Spelers", icon: Users },
   { path: "/kingdoms", label: "Kingdoms", icon: Crown },
+  { path: "/templates", label: "Templates", icon: Layout },
   { path: "/yaml-export", label: "YAML Export", icon: FileCode },
   { path: "/handleiding", label: "Handleiding", icon: BookOpen },
 ];
