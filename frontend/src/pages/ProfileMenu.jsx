@@ -3,36 +3,59 @@ import axios from "axios";
 import Sidebar from "@/components/Sidebar";
 import MinecraftInventory from "@/components/MinecraftInventory";
 import SlotEditor from "@/components/SlotEditor";
+import BulkSlotEditor from "@/components/BulkSlotEditor";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Save, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { Save, RefreshCw, Eye, EyeOff, Paintbrush, Grid3X3 } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const ProfileMenu = () => {
+  const [menuConfigs, setMenuConfigs] = useState([]);
+  const [selectedMenuId, setSelectedMenuId] = useState(null);
   const [menuConfig, setMenuConfig] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [selectedSlotData, setSelectedSlotData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showSlotNumbers, setShowSlotNumbers] = useState(false);
+  const [showBulkEditor, setShowBulkEditor] = useState(false);
 
   useEffect(() => {
-    fetchMenuConfig();
+    fetchMenuConfigs();
   }, []);
 
-  const fetchMenuConfig = async () => {
+  useEffect(() => {
+    if (selectedMenuId && menuConfigs.length > 0) {
+      const menu = menuConfigs.find(m => m.id === selectedMenuId);
+      setMenuConfig(menu);
+    }
+  }, [selectedMenuId, menuConfigs]);
+
+  const fetchMenuConfigs = async () => {
     try {
       const response = await axios.get(`${API}/menu-configs`);
-      const profileMenu = response.data.find(m => m.menu_name === "profile");
       
-      if (profileMenu) {
-        setMenuConfig(profileMenu);
-      } else {
+      if (response.data.length === 0) {
         // Seed default menus if not exists
         await axios.post(`${API}/seed/default-menus`);
         const refreshed = await axios.get(`${API}/menu-configs`);
-        const seededProfile = refreshed.data.find(m => m.menu_name === "profile");
-        setMenuConfig(seededProfile);
+        setMenuConfigs(refreshed.data);
+        const profileMenu = refreshed.data.find(m => m.menu_name === "profile");
+        if (profileMenu) {
+          setSelectedMenuId(profileMenu.id);
+          setMenuConfig(profileMenu);
+        }
+      } else {
+        setMenuConfigs(response.data);
+        const profileMenu = response.data.find(m => m.menu_name === "profile");
+        if (profileMenu) {
+          setSelectedMenuId(profileMenu.id);
+          setMenuConfig(profileMenu);
+        } else if (response.data.length > 0) {
+          setSelectedMenuId(response.data[0].id);
+          setMenuConfig(response.data[0]);
+        }
       }
     } catch (error) {
       console.error("Error fetching menu config:", error);
@@ -42,7 +65,15 @@ export const ProfileMenu = () => {
     }
   };
 
+  const handleMenuChange = (menuId) => {
+    setSelectedMenuId(menuId);
+    setSelectedSlot(null);
+    setSelectedSlotData(null);
+    setShowBulkEditor(false);
+  };
+
   const handleSlotClick = (slot, slotData) => {
+    if (showBulkEditor) return; // Don't open single editor in bulk mode
     setSelectedSlot(slot);
     setSelectedSlotData(slotData || { slot, material: "", display_name: "", lore: [], commands: [] });
   };
@@ -86,10 +117,46 @@ export const ProfileMenu = () => {
         title: menuConfig.title,
         slots: menuConfig.slots,
       });
+      // Update local state
+      setMenuConfigs(prev => prev.map(m => m.id === menuConfig.id ? menuConfig : m));
       toast.success("Menu configuratie opgeslagen!");
     } catch (error) {
       console.error("Error saving menu:", error);
       toast.error("Kon menu niet opslaan");
+    }
+  };
+
+  // Bulk update handler - real-time preview
+  const handleBulkUpdate = async (updates) => {
+    const updatedSlots = [...(menuConfig?.slots || [])];
+    
+    updates.forEach(update => {
+      const existingIndex = updatedSlots.findIndex(s => s.slot === update.slot);
+      if (existingIndex >= 0) {
+        updatedSlots[existingIndex] = update;
+      } else {
+        updatedSlots.push(update);
+      }
+    });
+
+    const updatedConfig = {
+      ...menuConfig,
+      slots: updatedSlots,
+    };
+
+    // Update local state immediately for real-time preview
+    setMenuConfig(updatedConfig);
+
+    // Save to backend
+    try {
+      await axios.put(`${API}/menu-configs/${menuConfig.id}`, {
+        menu_name: menuConfig.menu_name,
+        title: menuConfig.title,
+        slots: updatedSlots,
+      });
+    } catch (error) {
+      console.error("Error bulk saving:", error);
+      toast.error("Kon bulk update niet opslaan");
     }
   };
 
@@ -111,28 +178,38 @@ export const ProfileMenu = () => {
         <div className="flex justify-between items-start mb-6">
           <div>
             <h1 className="text-3xl font-black font-['Chivo'] tracking-tighter">
-              Profiel Menu
+              Menu Editor
             </h1>
             <p className="text-[#888888] mt-1">
-              Configureer het /profile menu layout
+              Configureer en bewerk alle menu's
             </p>
           </div>
           <div className="flex gap-2">
+            <Button
+              variant={showBulkEditor ? "default" : "outline"}
+              onClick={() => {
+                setShowBulkEditor(!showBulkEditor);
+                setSelectedSlot(null);
+              }}
+              data-testid="toggle-bulk-editor-btn"
+            >
+              <Paintbrush size={16} />
+              <span className="ml-2">Bulk Edit</span>
+            </Button>
             <Button
               variant="outline"
               onClick={() => setShowSlotNumbers(!showSlotNumbers)}
               data-testid="toggle-slot-numbers-btn"
             >
               {showSlotNumbers ? <EyeOff size={16} /> : <Eye size={16} />}
-              <span className="ml-2">Slot Nummers</span>
+              <span className="ml-2">Nummers</span>
             </Button>
             <Button
               variant="outline"
-              onClick={fetchMenuConfig}
+              onClick={fetchMenuConfigs}
               data-testid="refresh-menu-btn"
             >
               <RefreshCw size={16} />
-              <span className="ml-2">Vernieuwen</span>
             </Button>
             <Button
               onClick={handleSaveAll}
@@ -145,12 +222,32 @@ export const ProfileMenu = () => {
           </div>
         </div>
 
+        {/* Menu Selector */}
+        <div className="mb-4">
+          <Select value={selectedMenuId || ""} onValueChange={handleMenuChange}>
+            <SelectTrigger className="w-full md:w-[300px]" data-testid="menu-selector">
+              <SelectValue placeholder="Selecteer een menu" />
+            </SelectTrigger>
+            <SelectContent>
+              {menuConfigs.map((menu) => (
+                <SelectItem key={menu.id} value={menu.id}>
+                  {menu.menu_name} ({menu.slots?.length || 0} slots)
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Inventory Preview */}
           <div className="lg:col-span-2">
             <MinecraftInventory
               slots={menuConfig?.slots || []}
               onSlotClick={handleSlotClick}
+              selectedSlot={selectedSlot}
+              title={`${menuConfig?.menu_name || "Menu"} Preview`}
+              showSlotNumbers={showSlotNumbers}
+            />
               selectedSlot={selectedSlot}
               title="Profiel Menu Preview"
               showSlotNumbers={showSlotNumbers}
@@ -198,7 +295,13 @@ export const ProfileMenu = () => {
 
           {/* Slot Editor */}
           <div>
-            {selectedSlot !== null ? (
+            {showBulkEditor ? (
+              <BulkSlotEditor
+                slots={menuConfig?.slots || []}
+                onBulkUpdate={handleBulkUpdate}
+                onClose={() => setShowBulkEditor(false)}
+              />
+            ) : selectedSlot !== null ? (
               <SlotEditor
                 slot={selectedSlot}
                 slotData={selectedSlotData}
@@ -213,7 +316,7 @@ export const ProfileMenu = () => {
                 <div className="text-center py-8 text-[#888888]">
                   <p className="mb-2">Klik op een slot om te bewerken</p>
                   <p className="text-xs">
-                    Elk slot kan een materiaal, naam, lore en commands hebben
+                    Of gebruik "Bulk Edit" voor meerdere slots tegelijk
                   </p>
                 </div>
               </div>
